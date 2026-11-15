@@ -330,7 +330,7 @@ test("demo", async ({ page, request }) => {
       Object.assign(root.style, { maxHeight: "none", overflow: "visible" });
       return kept;
     }, from);
-  // The agent's loop as J5 put it: read_damage_review, then PayPal through the Agent Toolkit
+  // The agent's loop, in order: read_damage_review, then PayPal through the Agent Toolkit
   // (get_order, get_authorization), then propose_settlement, and its own words when it stops.
   const agentRows = await timeline.evaluate((root) => {
     const rows = [...root.querySelectorAll<HTMLElement>("ol > li")];

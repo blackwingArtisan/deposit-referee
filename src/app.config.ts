@@ -12,7 +12,7 @@ export const appConfig = {
   tagline: "Damage deposits, settled from two photos.",
   description: "Hold a rental deposit with PayPal, compare check-in and check-out photos with AI, and charge only what the host approves.",
   repoUrl: "https://github.com/blackwingArtisan/deposit-referee",
-  videoUrl: "",
+  videoUrl: "https://youtu.be/DxEgaxnYA4k",
 
   nav: [
     { label: "Bookings", href: "/bookings" },

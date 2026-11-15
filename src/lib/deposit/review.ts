@@ -1,9 +1,10 @@
 /**
- * The AI comparison, in two separate calls. The charge check is the prompt from the TK-39 vision
- * spike (Sonnet 5.5, 5 pairs, sealed key), and it stays strict: subtle marks aren't charged. When it
- * charges nothing, a second call looks for marks, which go to worth_a_look, where only the host can
- * turn them into a charge. They're separate because asking for both in one prompt made the model
- * less willing to charge: a large hole charged 2 of 2 alone came back worth a look 3 of 3 together.
+ * The AI comparison, in two separate calls. The charge check is the prompt from an internal
+ * evaluation (Sonnet 5.5, 5 photo pairs, scored against a sealed answer key), and it stays strict:
+ * subtle marks aren't charged. When it charges nothing, a second call looks for marks, which go to
+ * worth_a_look, where only the host can turn them into a charge. They're separate because asking
+ * for both in one prompt made the model less willing to charge: a large hole charged 2 of 2 alone
+ * came back worth a look 3 of 3 together.
  * The AI names each mark, its kind and size; the amount comes from the price table in prices.ts.
  * A faint or low-certainty mark is never charged, by code. Totals, the cap and the released
  * amount are worked out here.
@@ -99,7 +100,7 @@ Go over the check-out photo surface by surface (walls, floor, doors, cabinets, c
 - Never list anything you can also see at check-in, or anything that isn't damage: differences in lighting, exposure, colour, camera position, framing or sharpness, shadows, reflections, glare, moved things, ordinary wear.
 - Most stays have nothing worth a look, so an empty list is the normal answer.`;
 
-/** A real answer from the vision spike on the demo photos (pair 1, run 1), with the fields the price table needs. */
+/** A real answer from that evaluation on the demo photos (pair 1, run 1), with the fields the price table needs. */
 export const MOCK_VERDICT: Verdict = {
   new_damage: true,
   findings: [

@@ -18,7 +18,9 @@
 
 **Holds:** PayPal guarantees an authorized deposit for 3 days and lets it be captured until day 29. A charge after day 3 refreshes the hold first (a PayPal reauthorization). That suits stays and gear rentals; it doesn't suit long leases.
 
-![The AI's finding on a booking, with both photos and the live timeline](docs/screenshot.png)
+![The AI's finding on a booking, with both photos and the timeline](docs/screenshot.png)
+
+*Screenshot from the local mock mode (mock PayPal and mock AI). The hosted demo runs on the PayPal sandbox with live Claude.*
 
 ## Why this matters
 
@@ -174,7 +176,7 @@ Requirements: Node 24+ (developed on Node 26), npm.
 
 ```bash
 npm ci
-cp .env.example .env.local        # optional: values here override ../../.env.shared
+cp .env.example .env.local        # optional: sandbox and Claude keys go here
 PAYPAL_MODE=mock npm run dev      # no credentials needed
 npm run seed                      # optional demo data
 ```
