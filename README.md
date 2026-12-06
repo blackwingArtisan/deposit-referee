@@ -147,18 +147,34 @@ All PayPal calls go to the **sandbox** (`https://api-m.sandbox.paypal.com`); the
 
 ## Architecture
 
-```
-Browser (Next.js 16 / React 19, Tailwind, AG Grid, AG Studio behind a build switch)
-  │  PayPal JS SDK v6 button ─────────────► PayPal sandbox checkout (buyer approval)
-  │  SSE /api/events (live timeline)
-  ▼
-Next.js route handlers (Node)
-  ├─ lib/paypal   typed PayPal client: sandbox REST (OAuth cache, PayPal-Request-Id, debug_id) or in-memory mock
-  ├─ lib/agent    Claude tool-use loop → Guard (caps, allowlist, approvals, idempotency, audit) → tools
-  │                 tools = PayPal Agent Toolkit 1.11 + guarded extensions
-  ├─ lib/ai       Claude Haiku 5.5 / Sonnet 5.5: structured output, vision, streaming; daily spend cap
-  ├─ webhooks     verify → ledger → handlers
-  └─ .data/       local JSON: ledger, audit log, AI spend (mock PayPal state in mock mode)
+```mermaid
+flowchart LR
+  subgraph browser["Browser · Next.js 16, React 19, Tailwind · AG Grid"]
+    UI["Bookings, renter page, insights<br/>and live timeline"]
+    BTN["PayPal JS SDK v6 button"]
+  end
+  BTN -->|"buyer approval, deposit hold"| CHECKOUT[("PayPal sandbox checkout")]
+  UI --> API
+  API -.->|"SSE /api/events"| UI
+  subgraph server["Next.js route handlers · Node"]
+    API["Route handlers"]
+    DEPOSIT["lib/deposit<br/>rules · bookings · photos · AI review<br/>proposal · renter · settlement"]
+    AGENT["lib/agent · settlement agent<br/>Claude tool-use loop"]
+    GUARD["Guard<br/>caps · allowlist · approvals<br/>idempotency · audit"]
+    TOOLS["Tools<br/>PayPal Agent Toolkit 1.11<br/>plus guarded capture and release"]
+    PAYPAL["lib/paypal<br/>typed sandbox REST client<br/>OAuth cache · PayPal-Request-Id · debug_id<br/>or in-memory mock"]
+    AI["lib/ai<br/>Sonnet 5.5 vision for photos · Haiku 5.5 agent<br/>structured output · streaming · daily spend cap"]
+    WH["webhooks<br/>verify → ledger → handlers"]
+  end
+  HOST(("Host approves")) -.-> GUARD
+  API --> DEPOSIT
+  DEPOSIT --> AI
+  DEPOSIT --> AGENT
+  AGENT --> AI
+  AGENT --> GUARD --> TOOLS --> PAYPAL --> PPAPI[("PayPal sandbox API")]
+  PPAPI -.->|"webhook events"| WH
+  WH --> DATA[(".data/ local JSON<br/>ledger · audit log · AI spend")]
+  GUARD --> DATA
 ```
 
 App code: `src/lib/deposit/` (rules, bookings, photos, AI review, proposal, renter, settlement, dashboard rows), `src/agents/settlement.ts` (the agent and the limit test), `src/agents/tools/` (the proposal tool, and the guarded capture and release), `src/components/deposit/`, `src/app/(app)/bookings/`, `src/app/(app)/insights/`, `src/app/renter/[token]/`, `src/app/api/bookings/`, `src/app/api/renter/`. The kit's open PayPal routes, `/api/agent/runs` and its demo pages are removed.
