@@ -1,5 +1,13 @@
 # Deposit Referee
 
+![Deposit Referee demo: the agent proposes a $250 damage charge from two boxed marks, code refuses a $300.01 capture one cent over the hold, then the host approves and PayPal captures $250 and releases $50](docs/media/demo.gif)
+
+*Recorded in practice mode: a fictional renter and booking, mock AI and mock PayPal, so no real money moves. The hosted copy runs on the PayPal sandbox.* **[Watch the 85-second walkthrough (MP4)](docs/media/walkthrough.mp4)**
+
+**Model proposes, code decides.** Claude Sonnet boxes new damage between the check-in and check-out photos, and a Claude Haiku agent proposes a charge, then stops: it has no money tool. Prices come from a table in code, captures are capped at the itemized lines and the hold, and the Guard (per-action and daily caps, idempotency) waits for the host's approval before PayPal moves anything.
+
+**Tested.** 296 Vitest unit tests (capture limits, the one-cent-over-the-hold refusal, the approval gate, renter contests, the AI spend cap) run against mock PayPal, with Playwright end-to-end suites on mock PayPal and the PayPal sandbox.
+
 > **For hosts who rent out a cabin, a room or gear on their own, with no AirCover.** A guest leaves, there's a new scratch, and the guest says it was already there. With Deposit Referee the money stays on a PayPal hold; only what you approve is captured. Claude compares the check-in and check-out photos and boxes the new damage, the renter sees the same evidence and can contest, and nothing moves until the host approves, inside limits set by code.
 
 **Why PayPal:** one hold takes several captures, for up to 29 days, and the rest is released.
